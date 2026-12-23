@@ -58,9 +58,14 @@
               <span>Konumumu Bul</span>
             </button>
 
-            <button type="button" id="toggleFaultsBtn" class="ctrl-btn ctrl-btn-toggle active" aria-pressed="true" title="Fay hatlarını gizle/göster">
+            <button type="button" id="toggleFaultsBtn" class="ctrl-btn ctrl-btn-toggle active" aria-pressed="true" title="Mevcut fay hatlarını gizle/göster">
               <span class="fault-dot" aria-hidden="true"></span>
               <span>Faylar</span>
+            </button>
+
+            <button type="button" id="toggleGemBtn" class="ctrl-btn ctrl-btn-toggle ctrl-btn-gem active" aria-pressed="true" title="GEM diri fay katmanını gizle/göster">
+              <span class="fault-dot" aria-hidden="true"></span>
+              <span>Diri Faylar</span>
             </button>
 
             <button type="button" id="resetViewBtn" class="ctrl-btn" title="Türkiye görünümüne sıfırla" aria-label="Türkiye görünümüne sıfırla">
@@ -69,6 +74,15 @@
             </button>
           </div>
         </div>
+
+        <aside class="legend-card" id="legendCard" aria-label="Fay türü renk göstergesi">
+          <div class="legend-title">Diri Fay Türü (GEM)</div>
+          <div class="legend-item"><span class="legend-swatch" style="background:#ea580c"></span>Sağ yanal (Dextral)</div>
+          <div class="legend-item"><span class="legend-swatch" style="background:#9333ea"></span>Sol yanal (Sinistral)</div>
+          <div class="legend-item"><span class="legend-swatch" style="background:#0284c7"></span>Normal</div>
+          <div class="legend-item"><span class="legend-swatch" style="background:#16a34a"></span>Ters / Bindirme</div>
+          <div class="legend-item"><span class="legend-swatch" style="background:#dc2626"></span>Temel fay hattı</div>
+        </aside>
       </main>
 
       <footer class="disclaimer-bar">
@@ -81,6 +95,7 @@
 
     <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
     <script src="data/faultlines-data.js"></script>
+    <script src="data/gem_turkey_active_faults-data.js"></script>
     <script src="faultlines.js"></script>
   </body>
 </html>
