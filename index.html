@@ -1,28 +1,86 @@
 <!DOCTYPE html>
 <html lang="tr">
-<head>
-    <title>Türkiye Fay Hatları Haritası</title>
+  <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <link rel="stylesheet" type="text/css" href="style.css">
-</head>
-<body>
-    <div class="container">
-        <div class="card">
-            <h2>Türkiye Fay Hatları Haritası</h2>
-            <div id="map"></div>
-            <button onclick="myLocation()">Konumumu Bul</button>
-            <p class="disclaimer"><b>Yasal Uyarı:</b> Teknik çalışmalarda referans olarak kullanımlardan doğacak sorumluluk tarafımıza ait değildir.</p>
+    <meta name="referrer" content="strict-origin-when-cross-origin">
+    <meta name="description" content="Türkiye'deki aktif fay hatlarını etkileşimli harita üzerinde görüntüleyin, konumunuza en yakın fay hattı mesafesini ölçün.">
+    <title>Türkiye Fay Hatları Haritası — burcindagistan.com</title>
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="">
+    <link rel="stylesheet" href="style.css">
+  </head>
+  <body>
+    <div class="app">
+      <header class="topbar">
+        <div class="brand-group">
+          <span class="brand-mark" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M2 12h4l2-5 4 10 3-7 2 2h5"/>
+            </svg>
+          </span>
+          <div class="title-wrap">
+            <h1>Türkiye Fay Hatları Haritası</h1>
+            <p>En yakın fay mesafesi için haritaya dokunun veya konumunuzu bulun</p>
+          </div>
         </div>
+        <div class="topbar-actions">
+          <a href="https://burcindagistan.com/" class="icon-btn" aria-label="Ana sayfa" title="burcindagistan.com">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>
+            <span class="btn-label-desktop">Araçlar</span>
+          </a>
+          <button type="button" id="themeToggle" class="icon-btn" aria-label="Tema değiştir"></button>
+        </div>
+      </header>
+
+      <main class="map-stage">
+        <div id="map" role="application" aria-label="Türkiye fay hatları haritası"></div>
+
+        <div class="loading-pill" id="loadingPill" role="status" aria-live="polite">
+          <span class="spinner" aria-hidden="true"></span>
+          <span>Fay hatları yükleniyor…</span>
+        </div>
+
+        <div class="floating-panel">
+          <div class="distance-card hidden" id="distanceCard" aria-live="polite">
+            <div>
+              <div class="distance-label" id="distanceSource">Seçilen nokta → en yakın fay hattı</div>
+              <div class="distance-value" id="distanceValue">—</div>
+              <div class="distance-coords" id="distanceCoords"></div>
+            </div>
+            <button type="button" class="close-mini" id="closeDistanceBtn" aria-label="Bilgi kartını kapat">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
+            </button>
+          </div>
+
+          <div class="controls-bar">
+            <button type="button" id="locateBtn" class="ctrl-btn ctrl-btn-primary">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M12 2v3m0 14v3M2 12h3m14 0h3"/><circle cx="12" cy="12" r="7"/></svg>
+              <span>Konumumu Bul</span>
+            </button>
+
+            <button type="button" id="toggleFaultsBtn" class="ctrl-btn ctrl-btn-toggle active" aria-pressed="true" title="Fay hatlarını gizle/göster">
+              <span class="fault-dot" aria-hidden="true"></span>
+              <span>Faylar</span>
+            </button>
+
+            <button type="button" id="resetViewBtn" class="ctrl-btn" title="Türkiye görünümüne sıfırla" aria-label="Türkiye görünümüne sıfırla">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>
+              <span class="btn-label-desktop">Sıfırla</span>
+            </button>
+          </div>
+        </div>
+      </main>
+
+      <footer class="disclaimer-bar">
+        <span><strong>Yasal Uyarı:</strong> İnsan hayatını ilgilendiren konularda ve teknik çalışmalarda referans olarak kullanılamaz.</span>
+        <span class="btn-label-desktop" id="featureCount"></span>
+      </footer>
     </div>
 
-    <script>
-      // Google Maps'i asenkron yükleyen modern yöntem
-      (g=>{var h,a,k,p="The Google Maps JavaScript API",c="google",l="importLibrary",q="__ib__",m=document,b=window;b=b[c]||(b[c]={});var d=b.maps||(b.maps={}),r=new Set,e=new URLSearchParams,u=()=>h||(h=new Promise(async(f,n)=>{await (a=m.createElement("script"));e.set("libraries",[...r]+"");for(k in g)e.set(k.replace(/[A-Z]/g,t=>"_"+t[0].toLowerCase()),g[k]);e.set("callback",c+".maps."+q);a.src=`https://maps.${c}apis.com/maps/api/js?`+e;d[q]=f;a.onerror=()=>h=n(Error(p+" could not load."));a.nonce=m.querySelector("script[nonce]")?.nonce||"";m.head.append(a)}));d[l]?console.warn(p+" only loads once. Re-options ignored."):d[l]=(f,...n)=>r.add(f)&&u().then(()=>d[l](f,...n))})({
-        key: "AIzaSyDt6koldf2S-Z2n0eciZ7ittpJO1xluYrU",
-        v: "beta"
-      });
-    </script>
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
+    <script src="data/faultlines-data.js"></script>
     <script src="faultlines.js"></script>
-</body>
+  </body>
 </html>
